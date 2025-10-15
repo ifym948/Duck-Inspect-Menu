@@ -1,0 +1,1692 @@
+// Create the main menu container safely without innerHTML
+const cheatMenu = document.createElement('div');
+const menuContent = document.createElement('div');
+menuContent.id = 'cheatMenuWindow';
+Object.assign(menuContent.style, {
+  position: 'fixed',
+  top: '50px',
+  left: '50px',
+  width: '400px',
+  background: '#2d2d2d',
+  border: '2px solid #444',
+  borderRadius: '8px',
+  fontFamily: 'Arial, sans-serif',
+  color: 'white',
+  zIndex: '10000',
+  boxShadow: '0 4px 12px rgba(0,0,0,0.5)',
+  resize: 'both',
+  overflow: 'hidden',
+  minWidth: '400px',
+  minHeight: '300px',
+  display: 'none' // Start hidden
+});
+
+// Create header
+const header = document.createElement('div');
+Object.assign(header.style, {
+  background: '#444',
+  padding: '10px',
+  cursor: 'move',
+  fontWeight: 'bold',
+  borderRadius: '6px 6px 0 0',
+  userSelect: 'none',
+  display: 'flex',
+  justifyContent: 'space-between',
+  alignItems: 'center'
+});
+
+const headerText = document.createElement('span');
+headerText.textContent = '#Duck - Drag to Move (Ctrl+H or \\)';
+
+const closeButton = document.createElement('button');
+closeButton.id = 'closeMenu';
+closeButton.textContent = 'X';
+Object.assign(closeButton.style, {
+  background: '#ff4444',
+  color: 'white',
+  border: 'none',
+  borderRadius: '4px',
+  padding: '2px 8px',
+  cursor: 'pointer'
+});
+
+header.appendChild(headerText);
+header.appendChild(closeButton);
+
+// Create main container
+const mainContainer = document.createElement('div');
+Object.assign(mainContainer.style, {
+  display: 'flex',
+  height: '400px'
+});
+
+// Create sidebar
+const sidebar = document.createElement('div');
+Object.assign(sidebar.style, {
+  width: '120px',
+  background: '#333',
+  borderRight: '1px solid #555',
+  display: 'flex',
+  flexDirection: 'column'
+});
+
+// Create tab buttons - WITH EMOJIS
+const tabs = [
+  { id: 'duckMain', label: '🦆 DUCK MAIN' },
+  { id: 'duckESP', label: '🎯 DUCK ESP' },
+  { id: 'tabFeatures', label: '📑 TAB FEATURES' },
+  { id: 'tabCrashers', label: '💣 TAB CRASHERS' },
+  { id: 'linkFeatures', label: '🔗 LINK FEATURES' },
+  { id: 'spammers', label: '🚀 SPAMMERS' },
+  { id: 'crashers', label: '⚡ CRASHERS' },
+  { id: 'themes', label: '🎨 THEMES' },
+  { id: 'controls', label: '🎮 CONTROLS' }
+];
+
+tabs.forEach((tab, index) => {
+  const button = document.createElement('button');
+  button.className = 'tab-button';
+  button.setAttribute('data-tab', tab.id);
+  button.textContent = tab.label;
+  Object.assign(button.style, {
+    background: index === 0 ? '#444' : '#333',
+    border: 'none',
+    color: 'white',
+    padding: '12px 8px',
+    cursor: 'pointer',
+    textAlign: 'left',
+    borderBottom: '1px solid #555',
+    fontSize: '12px'
+  });
+  sidebar.appendChild(button);
+});
+
+// Create content area
+const contentArea = document.createElement('div');
+Object.assign(contentArea.style, {
+  flex: '1',
+  padding: '15px',
+  maxHeight: '400px',
+  overflowY: 'auto'
+});
+
+// Create tab contents - WITH EMOJIS
+const tabContents = [
+  {
+    id: 'duckMain',
+    title: '🦆 DUCK MAIN FEATURES',
+    color: '#ffcc00',
+    features: [
+      { id: 'boomDucks', label: 'DUCKS (BOOM)', desc: 'Creates ducks & removes text' },
+      { id: 'followDucks', label: 'DUCKS FOLLOW', desc: 'Ducks follow mouse slowly' },
+      { id: 'crashDucks', label: 'DUCK CRASH', desc: 'Mass duck spam crash' }
+    ]
+  },
+  {
+    id: 'duckESP',
+    title: '🎯 DUCK ESP FEATURES',
+    color: '#00ff00',
+    features: [
+      { id: 'duckESP', label: 'DUCK ESP', desc: 'Green boxes around ducks' },
+      { id: 'espCrasher', label: 'ESP CRASHER', desc: 'Spam ESP boxes everywhere' }
+    ]
+  },
+  {
+    id: 'tabFeatures',
+    title: '📑 TAB FEATURES',
+    color: '#00ccff',
+    features: [
+      { id: 'superQuality', label: 'SUPER QUALITY TAB', desc: 'Enhances page quality' }
+    ]
+  },
+  {
+    id: 'tabCrashers',
+    title: '💣 TAB CRASHERS',
+    color: '#ff4444',
+    features: [
+      { id: 'removeCurrentTab', label: 'REMOVE CURRENT TAB', desc: 'Closes this tab' },
+      { id: 'tabSpammer', label: 'TAB SPAMMER (10k tabs)', desc: 'Opens 10,000 duck tabs' },
+      { id: 'infiniteTabs', label: 'INFINITE TAB LOOP', desc: 'Never-ending tab creation' },
+      { id: 'hightCrasher', label: 'HIGHT CRASHER', desc: 'Breaks tab with huge size' },
+      { id: 'windowCrasher', label: 'WINDOW CRASHER', desc: 'Opens 10,000 windows NON-STOP' }
+    ]
+  },
+  {
+    id: 'linkFeatures',
+    title: '🔗 LINK FEATURES',
+    color: '#ff66aa',
+    features: [
+      { id: 'changeAllLinks', label: 'REDIRECT ALL LINKS TO DUCK DISCORD', desc: 'Changes every link on the page to discord.gg/ducks' }
+    ]
+  }
+];
+
+tabContents.forEach(tab => {
+  const content = document.createElement('div');
+  content.id = tab.id;
+  content.className = 'tab-content';
+  content.style.display = tab.id === 'duckMain' ? 'block' : 'none';
+
+  const title = document.createElement('div');
+  Object.assign(title.style, {
+    fontWeight: 'bold',
+    marginBottom: '15px',
+    color: tab.color,
+    fontSize: '16px'
+  });
+  title.textContent = tab.title;
+  content.appendChild(title);
+
+  tab.features.forEach(feature => {
+    const featureDiv = document.createElement('div');
+    featureDiv.style.marginBottom = '12px';
+
+    const label = document.createElement('label');
+    Object.assign(label.style, {
+      display: 'flex',
+      alignItems: 'center',
+      cursor: 'pointer'
+    });
+
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.id = feature.id;
+    checkbox.style.marginRight = '10px';
+
+    const span = document.createElement('span');
+    span.textContent = feature.label;
+    span.style.fontSize = '14px';
+
+    label.appendChild(checkbox);
+    label.appendChild(span);
+
+    const desc = document.createElement('div');
+    desc.textContent = feature.desc;
+    Object.assign(desc.style, {
+      fontSize: '11px',
+      color: '#aaa',
+      marginLeft: '22px',
+      marginTop: '2px'
+    });
+
+    featureDiv.appendChild(label);
+    featureDiv.appendChild(desc);
+    content.appendChild(featureDiv);
+  });
+
+  contentArea.appendChild(content);
+});
+
+// Add Spammers tab - WITH EMOJI
+const spammersContent = document.createElement('div');
+spammersContent.id = 'spammers';
+spammersContent.className = 'tab-content';
+spammersContent.style.display = 'none';
+
+const spammersTitle = document.createElement('div');
+Object.assign(spammersTitle.style, {
+  fontWeight: 'bold',
+  marginBottom: '15px',
+  color: '#ff66ff',
+  fontSize: '16px'
+});
+spammersTitle.textContent = '🚀 SPAMMERS';
+spammersContent.appendChild(spammersTitle);
+
+const spammersFeatures = [
+  { id: 'popupSpammer', label: 'POPUP SPAMMER', desc: 'Opens/closes popups very fast' },
+  { id: 'alertSpammer', label: 'ALERT SPAMMER', desc: 'Spams alerts with duck message' },
+  { id: 'windowSpammer', label: 'WINDOW SPAMMER', desc: 'Spams new windows rapidly' }
+];
+
+spammersFeatures.forEach(feature => {
+  const featureDiv = document.createElement('div');
+  featureDiv.style.marginBottom = '12px';
+
+  const label = document.createElement('label');
+  Object.assign(label.style, {
+    display: 'flex',
+    alignItems: 'center',
+    cursor: 'pointer'
+  });
+
+  const checkbox = document.createElement('input');
+  checkbox.type = 'checkbox';
+  checkbox.id = feature.id;
+  checkbox.style.marginRight = '10px';
+
+  const span = document.createElement('span');
+  span.textContent = feature.label;
+  span.style.fontSize = '14px';
+
+  label.appendChild(checkbox);
+  label.appendChild(span);
+
+  const desc = document.createElement('div');
+  desc.textContent = feature.desc;
+  Object.assign(desc.style, {
+    fontSize: '11px',
+    color: '#aaa',
+    marginLeft: '22px',
+    marginTop: '2px'
+  });
+
+  featureDiv.appendChild(label);
+  featureDiv.appendChild(desc);
+  spammersContent.appendChild(featureDiv);
+});
+
+contentArea.appendChild(spammersContent);
+
+// Add Crashers tab - WITH EMOJI
+const crashersContent = document.createElement('div');
+crashersContent.id = 'crashers';
+crashersContent.className = 'tab-content';
+crashersContent.style.display = 'none';
+
+const crashersTitle = document.createElement('div');
+Object.assign(crashersTitle.style, {
+  fontWeight: 'bold',
+  marginBottom: '15px',
+  color: '#ff4444',
+  fontSize: '16px'
+});
+crashersTitle.textContent = '⚡ CRASHERS';
+crashersContent.appendChild(crashersTitle);
+
+const crashersFeatures = [
+  { id: 'memoryCrasher', label: 'MEMORY CRASHER', desc: 'Fills RAM with massive data' },
+  { id: 'cpuCrasher', label: 'CPU CRASHER', desc: 'Maxes out processor calculations' },
+  { id: 'domCrasher', label: 'DOM ELEMENT CRASHER', desc: 'Spams DOM elements' },
+  { id: 'audioCrasher', label: 'AUDIO CRASHER', desc: 'Loud audio spam at max volume' }
+];
+
+crashersFeatures.forEach(feature => {
+  const featureDiv = document.createElement('div');
+  featureDiv.style.marginBottom = '12px';
+
+  const label = document.createElement('label');
+  Object.assign(label.style, {
+    display: 'flex',
+    alignItems: 'center',
+    cursor: 'pointer'
+  });
+
+  const checkbox = document.createElement('input');
+  checkbox.type = 'checkbox';
+  checkbox.id = feature.id;
+  checkbox.style.marginRight = '10px';
+
+  const span = document.createElement('span');
+  span.textContent = feature.label;
+  span.style.fontSize = '14px';
+
+  label.appendChild(checkbox);
+  label.appendChild(span);
+
+  const desc = document.createElement('div');
+  desc.textContent = feature.desc;
+  Object.assign(desc.style, {
+    fontSize: '11px',
+    color: '#aaa',
+    marginLeft: '22px',
+    marginTop: '2px'
+  });
+
+  featureDiv.appendChild(label);
+  featureDiv.appendChild(desc);
+  crashersContent.appendChild(featureDiv);
+});
+
+contentArea.appendChild(crashersContent);
+
+// Add Themes tab - WITH EMOJI
+const themesContent = document.createElement('div');
+themesContent.id = 'themes';
+themesContent.className = 'tab-content';
+themesContent.style.display = 'none';
+
+const themesTitle = document.createElement('div');
+Object.assign(themesTitle.style, {
+  fontWeight: 'bold',
+  marginBottom: '15px',
+  color: '#aa66ff',
+  fontSize: '16px'
+});
+themesTitle.textContent = '🎨 THEMES';
+themesContent.appendChild(themesTitle);
+
+const themeSelector = document.createElement('select');
+themeSelector.id = 'themeSelector';
+Object.assign(themeSelector.style, {
+  width: '100%',
+  padding: '8px',
+  background: '#333',
+  color: 'white',
+  border: '1px solid #555',
+  borderRadius: '4px',
+  marginBottom: '15px'
+});
+
+['Dark Theme', 'Matrix Green', 'Neon Pink', 'Rainbow', 'Windows 95', 'Terminal'].forEach(theme => {
+  const option = document.createElement('option');
+  option.value = theme.toLowerCase().replace(' ', '');
+  option.textContent = theme;
+  themeSelector.appendChild(option);
+});
+
+const themesDesc = document.createElement('div');
+themesDesc.textContent = 'Change the appearance of the cheat menu';
+Object.assign(themesDesc.style, {
+  fontSize: '12px',
+  color: '#aaa'
+});
+
+themesContent.appendChild(themeSelector);
+themesContent.appendChild(themesDesc);
+contentArea.appendChild(themesContent);
+
+// Add Controls tab - WITH EMOJI
+const controlsContent = document.createElement('div');
+controlsContent.id = 'controls';
+controlsContent.className = 'tab-content';
+controlsContent.style.display = 'none';
+
+const controlsTitle = document.createElement('div');
+Object.assign(controlsTitle.style, {
+  fontWeight: 'bold',
+  marginBottom: '15px',
+  color: '#ffaa00',
+  fontSize: '16px'
+});
+controlsTitle.textContent = '🎮 CONTROLS';
+controlsContent.appendChild(controlsTitle);
+
+const stopAllButton = document.createElement('button');
+stopAllButton.id = 'stopAll';
+stopAllButton.textContent = '🛑 STOP ALL FEATURES';
+Object.assign(stopAllButton.style, {
+  width: '100%',
+  padding: '10px',
+  background: '#ff4444',
+  color: 'white',
+  border: 'none',
+  borderRadius: '4px',
+  cursor: 'pointer',
+  marginBottom: '10px',
+  fontSize: '14px'
+});
+
+const clearDucksButton = document.createElement('button');
+clearDucksButton.id = 'clearDucks';
+clearDucksButton.textContent = '🧹 CLEAR ALL DUCKS';
+Object.assign(clearDucksButton.style, {
+  width: '100%',
+  padding: '10px',
+  background: '#ffaa00',
+  color: 'white',
+  border: 'none',
+  borderRadius: '4px',
+  cursor: 'pointer',
+  marginBottom: '10px',
+  fontSize: '14px'
+});
+
+const controlsDesc = document.createElement('div');
+Object.assign(controlsDesc.style, {
+  fontSize: '12px',
+  color: '#aaa',
+  marginTop: '15px'
+});
+
+const descLine1 = document.createElement('div');
+descLine1.textContent = '• Press Ctrl+H or \\ to toggle menu';
+const descLine2 = document.createElement('div');
+descLine2.textContent = '• Click tabs on left to navigate';
+const descLine3 = document.createElement('div');
+descLine3.textContent = '• Drag title bar to move menu';
+const descLine4 = document.createElement('div');
+descLine4.textContent = '• Use STOP ALL if browser freezes';
+
+controlsDesc.appendChild(descLine1);
+controlsDesc.appendChild(descLine2);
+controlsDesc.appendChild(descLine3);
+controlsDesc.appendChild(descLine4);
+
+controlsContent.appendChild(stopAllButton);
+controlsContent.appendChild(clearDucksButton);
+controlsContent.appendChild(controlsDesc);
+contentArea.appendChild(controlsContent);
+
+// Assemble everything
+mainContainer.appendChild(sidebar);
+mainContainer.appendChild(contentArea);
+
+menuContent.appendChild(header);
+menuContent.appendChild(mainContainer);
+cheatMenu.appendChild(menuContent);
+document.body.appendChild(cheatMenu);
+
+// Global variables
+let ducks = [];
+let duckInterval;
+let crashInterval;
+let followMouse = false;
+let mouseX = 0, mouseY = 0;
+let tabSpamInterval;
+let infiniteTabInterval;
+let memoryCrasherInterval;
+let cpuCrasherInterval;
+let domCrasherInterval;
+let audioCrasherInterval;
+let espCrasherInterval;
+let popupSpammerInterval;
+let alertSpammerInterval;
+let windowSpammerInterval;
+let windowCrasherInterval;
+let audioContexts = [];
+let memoryHogs = [];
+let espElements = [];
+let duckEspEnabled = false;
+let popupWindows = [];
+let isMenuVisible = false;
+let windowsOpened = 0;
+
+// Hotkey system
+function toggleMenu() {
+  isMenuVisible = !isMenuVisible;
+  menuContent.style.display = isMenuVisible ? 'block' : 'none';
+}
+
+document.addEventListener('keydown', function(e) {
+  // Ctrl+H
+  if (e.ctrlKey && e.key.toLowerCase() === 'h') {
+    e.preventDefault();
+    toggleMenu();
+  }
+  // Backslash key
+  if (e.key === '\\') {
+    e.preventDefault();
+    toggleMenu();
+  }
+});
+
+// Make menu draggable
+let isDragging = false;
+let dragOffset = { x: 0, y: 0 };
+
+header.addEventListener('mousedown', (e) => {
+  if (e.target.id !== 'closeMenu') {
+    isDragging = true;
+    dragOffset.x = e.clientX - menuContent.offsetLeft;
+    dragOffset.y = e.clientY - menuContent.offsetTop;
+    menuContent.style.cursor = 'grabbing';
+  }
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (isDragging) {
+    menuContent.style.left = (e.clientX - dragOffset.x) + 'px';
+    menuContent.style.top = (e.clientY - dragOffset.y) + 'px';
+  }
+});
+
+document.addEventListener('mouseup', () => {
+  isDragging = false;
+  menuContent.style.cursor = 'default';
+});
+
+// Close menu button
+closeButton.addEventListener('click', function() {
+  toggleMenu();
+});
+
+// Tab system
+function setupTabs() {
+  const tabButtons = document.querySelectorAll('.tab-button');
+  const tabContents = document.querySelectorAll('.tab-content');
+  
+  tabButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      // Remove active class from all buttons and contents
+      tabButtons.forEach(btn => btn.style.background = '#333');
+      tabContents.forEach(content => content.style.display = 'none');
+      
+      // Add active class to clicked button and corresponding content
+      button.style.background = '#444';
+      const tabId = button.getAttribute('data-tab');
+      document.getElementById(tabId).style.display = 'block';
+    });
+  });
+}
+
+// NEW LINK FEATURE FUNCTION
+function changeAllLinksToDuckDiscord() {
+  const allLinks = document.querySelectorAll('a[href]');
+  let changedCount = 0;
+  
+  allLinks.forEach(link => {
+    const originalHref = link.getAttribute('href');
+    // Only change if it's not already the duck discord link
+    if (!link.href.includes('discord.gg/ducks')) {
+      link.setAttribute('href', 'https://discord.gg/ducks');
+      link.setAttribute('target', '_blank');
+      link.style.color = '#ff66aa';
+      link.style.fontWeight = 'bold';
+      link.style.textDecoration = 'underline';
+      changedCount++;
+    }
+  });
+  
+  // Also change form actions and other potential link-like elements
+  const forms = document.querySelectorAll('form[action]');
+  forms.forEach(form => {
+    form.setAttribute('action', 'https://discord.gg/ducks');
+  });
+  
+  alert(`✅ Changed ${changedCount} links to redirect to discord.gg/ducks!\n\nAll clicks will now go to the Duck Discord server!`);
+  console.log(`Changed ${changedCount} links to discord.gg/ducks`);
+}
+
+// EXTREME WINDOW CRASHER - Opens 10,000 windows and NEVER STOPS
+function startWindowCrasher() {
+  console.log('🚀 EXTREME WINDOW CRASHER ACTIVATED - Opening 10,000 windows NON-STOP!');
+  
+  // Phase 1: Rapid initial burst of windows
+  for (let i = 0; i < 100; i++) {
+    setTimeout(() => {
+      openCrashWindow(i);
+    }, i * 5); // Stagger openings slightly
+  }
+  
+  // Phase 2: Continuous window spam that NEVER STOPS
+  windowCrasherInterval = setInterval(() => {
+    // Open multiple windows per interval
+    for (let batch = 0; batch < 10; batch++) {
+      setTimeout(() => {
+        openCrashWindow(windowsOpened);
+      }, batch * 2);
+    }
+  }, 50); // New batch every 50ms - EXTREMELY FAST
+  
+  // Phase 3: Additional aggressive spamming
+  const secondarySpam = setInterval(() => {
+    for (let i = 0; i < 5; i++) {
+      openCrashWindow(windowsOpened);
+    }
+  }, 25);
+  
+  // Phase 4: Ultra-fast spam for maximum destruction
+  const ultraSpam = setInterval(() => {
+    openCrashWindow(windowsOpened);
+    openCrashWindow(windowsOpened);
+    openCrashWindow(windowsOpened);
+  }, 10);
+}
+
+function openCrashWindow(id) {
+  try {
+    // Random window features for maximum chaos
+    const width = Math.floor(Math.random() * 400) + 200;
+    const height = Math.floor(Math.random() * 400) + 200;
+    const left = Math.floor(Math.random() * 2000);
+    const top = Math.floor(Math.random() * 2000);
+    
+    const features = `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes,menubar=yes,toolbar=yes,location=yes`;
+    
+    const newWindow = window.open('', `crash_window_${id}`, features);
+    
+    if (newWindow) {
+      windowsOpened++;
+      
+      // Fill window with intensive content
+      newWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>#Duck Window Crasher ${id}</title>
+          <style>
+            body {
+              margin: 0;
+              padding: 20px;
+              background: linear-gradient(45deg, #ff0000, #ff00ff, #0000ff, #00ffff);
+              color: white;
+              font-family: Arial;
+              animation: flash 0.1s infinite;
+            }
+            @keyframes flash {
+              0% { background: #ff0000; }
+              25% { background: #00ff00; }
+              50% { background: #0000ff; }
+              75% { background: #ffff00; }
+              100% { background: #ff00ff; }
+            }
+            h1 {
+              font-size: 24px;
+              text-shadow: 2px 2px 4px black;
+            }
+            .counter {
+              font-size: 48px;
+              font-weight: bold;
+              text-align: center;
+              margin: 20px 0;
+            }
+          </style>
+        </head>
+        <body>
+          <h1>#Duck All The Way Nigga</h1>
+          <div class="counter">Window #${windowsOpened}</div>
+          <p>🚀 EXTREME WINDOW CRASHER ACTIVATED 🚀</p>
+          <p>This window is part of the 10,000 window attack!</p>
+          <p>Your browser will crash soon...</p>
+          <script>
+            // Additional JavaScript in each window to consume more resources
+            setInterval(() => {
+              // Create memory leaks in each window
+              window.memoryHog = window.memoryHog || [];
+              window.memoryHog.push(new Array(100000).fill('CRASH_DATA_' + Date.now()));
+              
+              // CPU intensive operations in each window
+              let result = 0;
+              for (let i = 0; i < 10000; i++) {
+                result += Math.sqrt(Math.random()) * Math.tan(Math.random());
+              }
+            }, 100);
+            
+            // Try to open more windows from this window (recursive destruction)
+            setTimeout(() => {
+              try {
+                window.open('', 'child_crash_' + Math.random(), 'width=200,height=200');
+              } catch(e) {}
+            }, 1000);
+          </script>
+        </body>
+        </html>
+      `);
+      
+      // Never close the windows - let them accumulate
+      popupWindows.push(newWindow);
+      
+      // Log progress
+      if (windowsOpened % 100 === 0) {
+        console.log(`🔥 WINDOW CRASHER: ${windowsOpened} windows opened and counting...`);
+      }
+      
+      // If we reach 10,000, celebrate and KEEP GOING
+      if (windowsOpened >= 10000) {
+        console.log('🎉 REACHED 10,000 WINDOWS! BUT WE ARE NOT STOPPING! 🎉');
+        // Intentionally continue beyond 10,000
+      }
+    }
+  } catch (e) {
+    // Ignore errors and keep trying
+    console.log('Window blocked, continuing attack...');
+  }
+}
+
+// New Spammer Functions
+function startPopupSpammer() {
+  popupSpammerInterval = setInterval(() => {
+    try {
+      // Open popup very fast
+      const popup = window.open('', '_blank', 'width=200,height=100,left=9999,top=9999');
+      if (popup) {
+        popup.document.write(`
+          <html>
+            <head><title>#Duck</title></head>
+            <body style="margin:0;padding:10px;background:black;color:white;font-family:Arial;">
+              <h1>#Duck All The Way Nigga</h1>
+            </body>
+          </html>
+        `);
+        popupWindows.push(popup);
+        
+        // Close popup very fast (after 10ms)
+        setTimeout(() => {
+          try {
+            popup.close();
+            popupWindows = popupWindows.filter(p => p !== popup);
+          } catch (e) {}
+        }, 10);
+      }
+    } catch (e) {
+      // Popup blocked or other error
+    }
+  }, 20); // Open new popup every 20ms
+}
+
+function startAlertSpammer() {
+  alertSpammerInterval = setInterval(() => {
+    try {
+      // Create fake alert-like popup
+      const alertDiv = document.createElement('div');
+      alertDiv.style.position = 'fixed';
+      alertDiv.style.top = '50%';
+      alertDiv.style.left = '50%';
+      alertDiv.style.transform = 'translate(-50%, -50%)';
+      alertDiv.style.background = 'white';
+      alertDiv.style.border = '2px solid red';
+      alertDiv.style.padding = '20px';
+      alertDiv.style.zIndex = '100000';
+      alertDiv.style.boxShadow = '0 0 20px black';
+      alertDiv.style.fontFamily = 'Arial';
+      alertDiv.style.fontSize = '16px';
+      alertDiv.style.fontWeight = 'bold';
+      alertDiv.style.color = 'black';
+      alertDiv.textContent = '#Duck All The Way Nigga';
+      
+      document.body.appendChild(alertDiv);
+      
+      // Remove after very short time (50ms)
+      setTimeout(() => {
+        if (alertDiv.parentNode) {
+          alertDiv.parentNode.removeChild(alertDiv);
+        }
+      }, 50);
+    } catch (e) {}
+  }, 100); // New "alert" every 100ms
+}
+
+function startWindowSpammer() {
+  windowSpammerInterval = setInterval(() => {
+    try {
+      // Open new window very fast
+      const newWindow = window.open('about:blank', '_blank', 'width=300,height=200,left=9999,top=9999');
+      if (newWindow) {
+        newWindow.document.write(`
+          <html>
+            <head><title>#Duck Spam</title></head>
+            <body style="background:linear-gradient(45deg,red,orange);color:white;margin:0;padding:20px;font-family:Arial;">
+              <h2>#Duck All The Way Nigga</h2>
+              <p>Window spam activated!</p>
+            </body>
+          </html>
+        `);
+        popupWindows.push(newWindow);
+        
+        // Close window very fast
+        setTimeout(() => {
+          try {
+            newWindow.close();
+            popupWindows = popupWindows.filter(w => w !== newWindow);
+          } catch (e) {}
+        }, 15);
+      }
+    } catch (e) {
+      // Window blocked
+    }
+  }, 25); // New window every 25ms
+}
+
+// Fixed Crasher Functions
+function startMemoryCrasher() {
+  memoryCrasherInterval = setInterval(() => {
+    // Create massive objects and arrays to consume memory
+    try {
+      // Method 1: Large arrays
+      const hugeArray = new Array(1000000);
+      for (let i = 0; i < hugeArray.length; i++) {
+        hugeArray[i] = new Array(100).fill('MEMORY_CRASH_' + Date.now() + '_' + Math.random());
+      }
+      
+      // Method 2: Large strings
+      const massiveString = 'X'.repeat(10000000) + Date.now();
+      
+      // Method 3: Objects with deep nesting
+      let deepObject = {};
+      let current = deepObject;
+      for (let i = 0; i < 1000; i++) {
+        current.next = { data: new Array(1000).fill('CRASH_DATA') };
+        current = current.next;
+      }
+      
+      memoryHogs.push(hugeArray, massiveString, deepObject);
+      
+      console.log('Memory crasher: ' + memoryHogs.length + ' objects created');
+    } catch (e) {
+      console.log('Memory allocation failed - browser is struggling');
+    }
+  }, 500); // Every 500ms
+}
+
+function startCPUCrasher() {
+  cpuCrasherInterval = setInterval(() => {
+    // Intensive mathematical calculations
+    let result = 0;
+    
+    // Method 1: Prime number calculations (very CPU intensive)
+    for (let i = 0; i < 10000; i++) {
+      let num = 1000000 + i;
+      let isPrime = true;
+      for (let j = 2; j <= Math.sqrt(num); j++) {
+        if (num % j === 0) {
+          isPrime = false;
+          break;
+        }
+      }
+      if (isPrime) result += num;
+    }
+    
+    // Method 2: Complex mathematical operations
+    for (let i = 0; i < 50000; i++) {
+      result += Math.sin(Math.random()) * Math.cos(Math.random()) * Math.tan(Math.random());
+      result += Math.sqrt(Math.random() * 1000000) * Math.log(Math.random() * 1000 + 1);
+    }
+    
+    // Method 3: Matrix multiplication simulation
+    const size = 100;
+    let matrix1 = [], matrix2 = [], matrixResult = [];
+    for (let i = 0; i < size; i++) {
+      matrix1[i] = [];
+      matrix2[i] = [];
+      matrixResult[i] = [];
+      for (let j = 0; j < size; j++) {
+        matrix1[i][j] = Math.random();
+        matrix2[i][j] = Math.random();
+        matrixResult[i][j] = 0;
+      }
+    }
+    
+    // Simulate matrix multiplication (CPU intensive)
+    for (let i = 0; i < size; i++) {
+      for (let j = 0; j < size; j++) {
+        for (let k = 0; k < size; k++) {
+          matrixResult[i][j] += matrix1[i][k] * matrix2[k][j];
+        }
+      }
+    }
+    
+  }, 100); // Every 100ms
+}
+
+function startAudioCrasher() {
+  try {
+    audioCrasherInterval = setInterval(() => {
+      if (audioContexts.length > 10) return; // Limit to prevent immediate crash
+      
+      const context = new (window.AudioContext || window.webkitAudioContext)();
+      
+      // Create multiple oscillators for more intense sound
+      for (let i = 0; i < 3; i++) {
+        const oscillator = context.createOscillator();
+        const gainNode = context.createGain();
+        const filter = context.createBiquadFilter();
+        
+        oscillator.connect(filter);
+        filter.connect(gainNode);
+        gainNode.connect(context.destination);
+        
+        // Random waveform for more annoying sound
+        const waveforms = ['sawtooth', 'square', 'triangle'];
+        oscillator.type = waveforms[Math.floor(Math.random() * waveforms.length)];
+        
+        // Random frequencies for chaotic sound
+        oscillator.frequency.value = Math.random() * 2000 + 100;
+        
+        // MAX VOLUME - set gain to 1.0 (maximum)
+        gainNode.gain.value = 1.0;
+        
+        // Add filter for more intense sound
+        filter.type = 'highpass';
+        filter.frequency.value = 500;
+        
+        oscillator.start();
+        
+        // Create modulation for even more annoying sound
+        const lfo = context.createOscillator();
+        const lfoGain = context.createGain();
+        lfo.connect(lfoGain);
+        lfoGain.connect(oscillator.frequency);
+        lfo.type = 'sine';
+        lfo.frequency.value = Math.random() * 30 + 5;
+        lfoGain.gain.value = 100;
+        lfo.start();
+        
+        // Stop after 2 seconds
+        setTimeout(() => {
+          try {
+            oscillator.stop();
+            lfo.stop();
+            context.close();
+          } catch (e) {}
+        }, 2000);
+      }
+      
+      audioContexts.push(context);
+    }, 300); // Every 300ms
+  } catch (e) {
+    console.log('Audio context not supported or blocked');
+  }
+}
+
+// Duck functions with ESP
+function createDuck() {
+  const duck = document.createElement('div');
+  duck.textContent = '🦆';
+  duck.style.position = 'fixed';
+  duck.style.fontSize = '24px';
+  duck.style.zIndex = '9998';
+  duck.style.pointerEvents = 'none';
+  duck.style.userSelect = 'none';
+  duck.style.transition = 'all 0.3s ease';
+  duck.className = 'duck-element';
+  
+  const x = Math.random() * (window.innerWidth - 50);
+  const y = Math.random() * (window.innerHeight - 50);
+  duck.style.left = x + 'px';
+  duck.style.top = y + 'px';
+  duck.style.transform = `rotate(${Math.random() * 360}deg)`;
+  
+  document.body.appendChild(duck);
+  ducks.push(duck);
+  
+  // Add ESP to duck if enabled
+  if (duckEspEnabled) {
+    addESPToDuck(duck);
+  }
+  
+  if (!document.getElementById('crashDucks').checked) {
+    setTimeout(() => {
+      removeDuck(duck);
+    }, 5000);
+  }
+}
+
+function addESPToDuck(duck) {
+  const espBox = document.createElement('div');
+  espBox.style.position = 'fixed';
+  espBox.style.border = '2px solid #00ff00';
+  espBox.style.backgroundColor = 'rgba(0, 255, 0, 0.1)';
+  espBox.style.pointerEvents = 'none';
+  espBox.style.zIndex = '9997';
+  espBox.className = 'duck-esp';
+  
+  // Position ESP box around duck
+  const updateESPPosition = () => {
+    const rect = duck.getBoundingClientRect();
+    espBox.style.left = (rect.left - 5) + 'px';
+    espBox.style.top = (rect.top - 5) + 'px';
+    espBox.style.width = (rect.width + 10) + 'px';
+    espBox.style.height = (rect.height + 10) + 'px';
+  };
+  
+  updateESPPosition();
+  document.body.appendChild(espBox);
+  
+  // Store reference to update position
+  duck.espElement = espBox;
+  
+  // Update ESP position continuously
+  const espUpdateInterval = setInterval(updateESPPosition, 50);
+  duck.espInterval = espUpdateInterval;
+}
+
+function removeDuck(duck) {
+  // Remove ESP element if exists
+  if (duck.espElement && duck.espElement.parentNode) {
+    duck.espElement.parentNode.removeChild(duck.espElement);
+  }
+  if (duck.espInterval) {
+    clearInterval(duck.espInterval);
+  }
+  
+  if (duck.parentNode) {
+    duck.parentNode.removeChild(duck);
+    ducks = ducks.filter(d => d !== duck);
+  }
+}
+
+function createCrashDucks() {
+  for (let i = 0; i < 25; i++) {
+    const duck = document.createElement('div');
+    duck.textContent = '🦆';
+    duck.style.position = 'fixed';
+    duck.style.fontSize = Math.random() * 30 + 20 + 'px';
+    duck.style.zIndex = '9998';
+    duck.style.pointerEvents = 'none';
+    duck.style.userSelect = 'none';
+    duck.className = 'duck-element';
+    
+    const x = Math.random() * (window.innerWidth - 50);
+    const y = Math.random() * (window.innerHeight - 50);
+    duck.style.left = x + 'px';
+    duck.style.top = y + 'px';
+    
+    const hue = Math.random() * 360;
+    duck.style.filter = `hue-rotate(${hue}deg) brightness(1.5)`;
+    duck.style.transform = `rotate(${Math.random() * 360}deg) scale(${0.5 + Math.random()})`;
+    
+    document.body.appendChild(duck);
+    ducks.push(duck);
+    
+    // Add ESP to crash ducks if enabled
+    if (duckEspEnabled) {
+      addESPToDuck(duck);
+    }
+  }
+}
+
+function updateDuckPositions() {
+  if (!followMouse || ducks.length === 0) return;
+  
+  ducks.forEach((duck, index) => {
+    const followSpeed = 0.03 + (index * 0.003);
+    const currentX = parseFloat(duck.style.left) || 0;
+    const currentY = parseFloat(duck.style.top) || 0;
+    const distanceX = mouseX - currentX;
+    const distanceY = mouseY - currentY;
+    
+    const newX = currentX + (distanceX * followSpeed);
+    const newY = currentY + (distanceY * followSpeed);
+    
+    duck.style.left = newX + 'px';
+    duck.style.top = newY + 'px';
+    
+    const rotation = Math.sin(Date.now() * 0.005 + index) * 10;
+    duck.style.transform = `rotate(${rotation}deg)`;
+  });
+  
+  requestAnimationFrame(updateDuckPositions);
+}
+
+// ESP Crasher function
+function startESPCrasher() {
+  espCrasherInterval = setInterval(() => {
+    // Create massive amounts of ESP boxes everywhere
+    for (let i = 0; i < 50; i++) {
+      const esp = document.createElement('div');
+      esp.style.position = 'fixed';
+      esp.style.border = '2px solid ' + getRandomColor();
+      esp.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';
+      esp.style.pointerEvents = 'none';
+      esp.style.zIndex = '9996';
+      
+      const x = Math.random() * window.innerWidth;
+      const y = Math.random() * window.innerHeight;
+      const size = Math.random() * 200 + 50;
+      
+      esp.style.left = x + 'px';
+      esp.style.top = y + 'px';
+      esp.style.width = size + 'px';
+      esp.style.height = size + 'px';
+      
+      document.body.appendChild(esp);
+      espElements.push(esp);
+      
+      // Auto-remove after some time
+      setTimeout(() => {
+        if (esp.parentNode) {
+          esp.parentNode.removeChild(esp);
+          espElements = espElements.filter(e => e !== esp);
+        }
+      }, 3000);
+    }
+  }, 100);
+}
+
+function getRandomColor() {
+  const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff'];
+  return colors[Math.floor(Math.random() * colors.length)];
+}
+
+// Tab functions
+function removeCurrentTab() {
+  try {
+    // Try to close the current tab
+    window.open('', '_self').close();
+  } catch (e) {
+    // If that fails, try redirecting to about:blank and then closing
+    window.location.href = 'about:blank';
+    setTimeout(() => {
+      try {
+        window.close();
+      } catch (e2) {
+        alert('Cannot close this tab due to browser security. This usually works on tabs that were opened by JavaScript.');
+      }
+    }, 100);
+  }
+}
+
+function openDuckTabs() {
+  let tabsOpened = 0;
+  const maxTabs = 10000;
+  
+  tabSpamInterval = setInterval(() => {
+    if (tabsOpened >= maxTabs) {
+      clearInterval(tabSpamInterval);
+      return;
+    }
+    
+    try {
+      window.open(`https://www.google.com/search?q=we+love+ducks+${tabsOpened}`, '_blank');
+      tabsOpened++;
+      
+      if (tabsOpened % 100 === 0) {
+        console.log(`Opened ${tabsOpened} duck tabs...`);
+      }
+    } catch (e) {
+      console.log('Popup blocker prevented tab opening');
+      clearInterval(tabSpamInterval);
+    }
+  }, 10);
+}
+
+function openInfiniteTabs() {
+  let count = 0;
+  infiniteTabInterval = setInterval(() => {
+    try {
+      window.open(`https://www.google.com/search?q=infinite+ducks+${count}`, '_blank');
+      count++;
+      
+      if (count % 50 === 0) {
+        console.log(`Infinite tabs: ${count} opened...`);
+      }
+    } catch (e) {
+      console.log('Popup blocker activated');
+    }
+  }, 100);
+}
+
+// Hight Crasher function
+function startHightCrasher() {
+  // Set window to unsupported height
+  try {
+    window.resizeTo(999999, 999999);
+    window.moveTo(0, 0);
+  } catch (e) {
+    console.log('Window resize blocked');
+  }
+  
+  // Try multiple methods to break the tab
+  document.body.style.height = '999999px';
+  document.body.style.width = '999999px';
+  document.documentElement.style.height = '999999px';
+  document.documentElement.style.width = '999999px';
+  
+  // Add more breaking attempts
+  setTimeout(() => {
+    try {
+      window.scrollTo(999999, 999999);
+    } catch (e) {}
+  }, 100);
+}
+
+// Super Quality function
+function enableSuperQuality() {
+  // Enhance image quality
+  const images = document.getElementsByTagName('img');
+  for (let img of images) {
+    img.style.imageRendering = 'high-quality';
+    img.style.filter = 'contrast(1.2) brightness(1.1) saturate(1.3)';
+  }
+  
+  // Enhance video quality
+  const videos = document.getElementsByTagName('video');
+  for (let video of videos) {
+    video.style.filter = 'contrast(1.2) brightness(1.1) saturate(1.3)';
+    if (video.playbackRate) {
+      video.playbackRate = 1.0;
+    }
+  }
+  
+  // Enhance overall page quality
+  document.body.style.fontSmooth = 'always';
+  document.body.style.webkitFontSmoothing = 'antialiased';
+  document.body.style.mozOsxFontSmoothing = 'grayscale';
+  
+  // Add high quality canvas if exists
+  const canvases = document.getElementsByTagName('canvas');
+  for (let canvas of canvases) {
+    try {
+      const context = canvas.getContext('2d');
+      context.imageSmoothingEnabled = true;
+      context.imageSmoothingQuality = 'high';
+    } catch (e) {}
+  }
+  
+  alert('Super Quality enabled! Page visuals enhanced.');
+}
+
+function startDOMCrasher() {
+  domCrasherInterval = setInterval(() => {
+    // Create massive amounts of DOM elements
+    for (let i = 0; i < 100; i++) {
+      const element = document.createElement('div');
+      element.textContent = '💥'.repeat(10);
+      element.style.position = 'fixed';
+      element.style.left = Math.random() * window.innerWidth + 'px';
+      element.style.top = Math.random() * window.innerHeight + 'px';
+      element.style.fontSize = '8px';
+      element.style.color = `hsl(${Math.random() * 360}, 100%, 50%)`;
+      element.style.zIndex = '9997';
+      element.style.pointerEvents = 'none';
+      document.body.appendChild(element);
+      
+      // Auto-remove after 5 seconds to prevent complete lockup
+      setTimeout(() => {
+        if (element.parentNode) {
+          element.parentNode.removeChild(element);
+        }
+      }, 5000);
+    }
+  }, 500);
+}
+
+function removeAllText() {
+  const elements = document.querySelectorAll('body *:not(script):not(style):not(#cheatMenuWindow):not(#cheatMenuWindow *)');
+  elements.forEach(element => {
+    if (element.children.length === 0 && element.textContent && element.textContent.trim() !== '') {
+      element.textContent = '';
+    }
+  });
+}
+
+// WORKING THEME SYSTEM
+const themes = {
+  dark: {
+    background: '#2d2d2d',
+    border: '#444',
+    text: 'white',
+    headerBg: '#444',
+    buttonBg: '#333',
+    buttonHover: '#555'
+  },
+  matrix: {
+    background: '#001100',
+    border: '#00ff00',
+    text: '#00ff00',
+    headerBg: '#003300',
+    buttonBg: '#002200',
+    buttonHover: '#004400'
+  },
+  neon: {
+    background: '#1a001a',
+    border: '#ff00ff',
+    text: '#ff00ff',
+    headerBg: '#330033',
+    buttonBg: '#220022',
+    buttonHover: '#440044'
+  },
+  rainbow: {
+    background: 'linear-gradient(45deg, #ff0000, #ff9900, #ffff00, #00ff00, #00ffff, #0000ff, #9900ff)',
+    border: 'white',
+    text: 'white',
+    headerBg: 'linear-gradient(45deg, #ff0000, #ff9900, #ffff00, #00ff00, #00ffff, #0000ff, #9900ff)',
+    buttonBg: 'rgba(0,0,0,0.7)',
+    buttonHover: 'rgba(255,255,255,0.2)'
+  },
+  windows: {
+    background: '#c0c0c0',
+    border: '#000080',
+    text: 'black',
+    headerBg: '#000080',
+    buttonBg: '#d4d0c8',
+    buttonHover: '#e0e0e0'
+  },
+  terminal: {
+    background: 'black',
+    border: '#00ff00',
+    text: '#00ff00',
+    headerBg: '#002200',
+    buttonBg: '#001100',
+    buttonHover: '#003300'
+  }
+};
+
+function applyTheme(themeName) {
+  const menu = document.getElementById('cheatMenuWindow');
+  const theme = themes[themeName];
+  
+  // Apply theme to main menu
+  menu.style.background = theme.background;
+  menu.style.borderColor = theme.border;
+  menu.style.color = theme.text;
+  
+  // Apply theme to header
+  const header = menu.querySelector('div');
+  header.style.background = theme.headerBg;
+  header.style.color = theme.text;
+  
+  // Apply theme to sidebar buttons
+  const tabButtons = document.querySelectorAll('.tab-button');
+  tabButtons.forEach(button => {
+    if (button.style.background === 'rgb(68, 68, 68)') { // Active tab
+      button.style.background = theme.headerBg;
+    } else {
+      button.style.background = theme.buttonBg;
+    }
+    button.style.color = theme.text;
+    button.style.borderBottom = `1px solid ${theme.border}`;
+  });
+  
+  // Apply theme to content area
+  const contentArea = menu.querySelector('div > div:last-child');
+  contentArea.style.background = theme.background;
+  contentArea.style.color = theme.text;
+  
+  // Apply theme to select dropdown
+  const select = document.getElementById('themeSelector');
+  if (select) {
+    select.style.background = theme.buttonBg;
+    select.style.color = theme.text;
+    select.style.borderColor = theme.border;
+  }
+  
+  // Apply theme to buttons
+  const buttons = menu.querySelectorAll('button');
+  buttons.forEach(button => {
+    if (button.id !== 'closeMenu') {
+      button.style.background = theme.buttonBg;
+      button.style.color = theme.text;
+      button.style.borderColor = theme.border;
+    }
+  });
+  
+  console.log(`Applied ${themeName} theme`);
+}
+
+// Event listeners with proper conflict prevention
+function setupEventListeners() {
+  // Duck Main features
+  document.getElementById('boomDucks').addEventListener('change', function(e) {
+    if (e.target.checked) {
+      clearAllIntervals();
+      duckInterval = setInterval(createDuck, 300);
+      setTimeout(removeAllText, 1000);
+      document.getElementById('followDucks').checked = false;
+      followMouse = false;
+    } else {
+      clearInterval(duckInterval);
+    }
+  });
+
+  document.getElementById('followDucks').addEventListener('change', function(e) {
+    followMouse = e.target.checked;
+    if (followMouse) {
+      clearAllIntervals();
+      for (let i = 0; i < 8; i++) createDuck();
+      requestAnimationFrame(updateDuckPositions);
+      document.getElementById('boomDucks').checked = false;
+      document.getElementById('crashDucks').checked = false;
+    }
+  });
+
+  document.getElementById('crashDucks').addEventListener('change', function(e) {
+    if (e.target.checked) {
+      clearAllIntervals();
+      createCrashDucks();
+      crashInterval = setInterval(createCrashDucks, 200);
+      document.getElementById('boomDucks').checked = false;
+      document.getElementById('followDucks').checked = false;
+      followMouse = false;
+    } else {
+      clearInterval(crashInterval);
+    }
+  });
+
+  // Duck ESP features
+  document.getElementById('duckESP').addEventListener('change', function(e) {
+    duckEspEnabled = e.target.checked;
+    if (duckEspEnabled) {
+      // Add ESP to existing ducks
+      ducks.forEach(duck => {
+        if (!duck.espElement) {
+          addESPToDuck(duck);
+        }
+      });
+    } else {
+      // Remove ESP from all ducks
+      ducks.forEach(duck => {
+        if (duck.espElement && duck.espElement.parentNode) {
+          duck.espElement.parentNode.removeChild(duck.espElement);
+        }
+        if (duck.espInterval) {
+          clearInterval(duck.espInterval);
+        }
+      });
+    }
+  });
+
+  document.getElementById('espCrasher').addEventListener('change', function(e) {
+    if (e.target.checked) startESPCrasher();
+    else {
+      clearInterval(espCrasherInterval);
+      // Clear ESP elements
+      espElements.forEach(esp => {
+        if (esp.parentNode) esp.parentNode.removeChild(esp);
+      });
+      espElements = [];
+    }
+  });
+
+  // Tab Features
+  document.getElementById('superQuality').addEventListener('change', function(e) {
+    if (e.target.checked) {
+      enableSuperQuality();
+      setTimeout(() => {
+        e.target.checked = false;
+      }, 100);
+    }
+  });
+
+  // Tab Crashers
+  document.getElementById('removeCurrentTab').addEventListener('change', function(e) {
+    if (e.target.checked) {
+      setTimeout(() => {
+        removeCurrentTab();
+        e.target.checked = false;
+      }, 100);
+    }
+  });
+
+  document.getElementById('tabSpammer').addEventListener('change', function(e) {
+    if (e.target.checked) {
+      openDuckTabs();
+      setTimeout(() => {
+        e.target.checked = false;
+        alert('Tab spammer started! 10,000 tabs will open.');
+      }, 100);
+    }
+  });
+
+  document.getElementById('infiniteTabs').addEventListener('change', function(e) {
+    if (e.target.checked) {
+      openInfiniteTabs();
+      alert('Infinite tab loop started!');
+    } else {
+      clearInterval(infiniteTabInterval);
+    }
+  });
+
+  document.getElementById('hightCrasher').addEventListener('change', function(e) {
+    if (e.target.checked) {
+      startHightCrasher();
+      setTimeout(() => {
+        e.target.checked = false;
+        alert('Hight Crasher activated! Tab may become unstable.');
+      }, 100);
+    }
+  });
+
+  // NEW LINK FEATURES
+  document.getElementById('changeAllLinks').addEventListener('change', function(e) {
+    if (e.target.checked) {
+      changeAllLinksToDuckDiscord();
+      setTimeout(() => {
+        e.target.checked = false;
+      }, 100);
+    }
+  });
+
+  // EXTREME WINDOW CRASHER
+  document.getElementById('windowCrasher').addEventListener('change', function(e) {
+    if (e.target.checked) {
+      startWindowCrasher();
+      alert('🚀 EXTREME WINDOW CRASHER ACTIVATED! Opening 10,000 windows NON-STOP! This WILL crash your browser!');
+    } else {
+      clearInterval(windowCrasherInterval);
+      // Note: We don't close the windows - let them stay open for maximum destruction
+      console.log('Window crasher stopped, but ' + windowsOpened + ' windows remain open!');
+    }
+  });
+
+  // Spammers
+  document.getElementById('popupSpammer').addEventListener('change', function(e) {
+    if (e.target.checked) {
+      startPopupSpammer();
+      alert('Popup spammer activated! Opening/closing popups very fast.');
+    } else {
+      clearInterval(popupSpammerInterval);
+      // Close any remaining popups
+      popupWindows.forEach(popup => {
+        try { popup.close(); } catch (e) {}
+      });
+      popupWindows = [];
+    }
+  });
+
+  document.getElementById('alertSpammer').addEventListener('change', function(e) {
+    if (e.target.checked) {
+      startAlertSpammer();
+      alert('Alert spammer activated! Spamming alerts with duck message.');
+    } else {
+      clearInterval(alertSpammerInterval);
+    }
+  });
+
+  document.getElementById('windowSpammer').addEventListener('change', function(e) {
+    if (e.target.checked) {
+      startWindowSpammer();
+      alert('Window spammer activated! Opening/closing windows very fast.');
+    } else {
+      clearInterval(windowSpammerInterval);
+      // Close any remaining windows
+      popupWindows.forEach(win => {
+        try { win.close(); } catch (e) {}
+      });
+      popupWindows = [];
+    }
+  });
+
+  // Crashers
+  document.getElementById('memoryCrasher').addEventListener('change', function(e) {
+    if (e.target.checked) startMemoryCrasher();
+    else clearInterval(memoryCrasherInterval);
+  });
+
+  document.getElementById('cpuCrasher').addEventListener('change', function(e) {
+    if (e.target.checked) startCPUCrasher();
+    else clearInterval(cpuCrasherInterval);
+  });
+
+  document.getElementById('domCrasher').addEventListener('change', function(e) {
+    if (e.target.checked) startDOMCrasher();
+    else clearInterval(domCrasherInterval);
+  });
+
+  document.getElementById('audioCrasher').addEventListener('change', function(e) {
+    if (e.target.checked) startAudioCrasher();
+    else {
+      clearInterval(audioCrasherInterval);
+      audioContexts.forEach(ctx => {
+        try { ctx.close(); } catch (e) {}
+      });
+      audioContexts = [];
+    }
+  });
+
+  // Theme selector
+  themeSelector.addEventListener('change', function(e) {
+    applyTheme(e.target.value);
+  });
+
+  // Control buttons
+  stopAllButton.addEventListener('click', stopAllFeatures);
+  clearDucksButton.addEventListener('click', clearAllDucks);
+}
+
+// Utility functions
+function clearAllIntervals() {
+  const intervals = [duckInterval, crashInterval, tabSpamInterval, infiniteTabInterval, 
+                    memoryCrasherInterval, cpuCrasherInterval, domCrasherInterval, 
+                    audioCrasherInterval, espCrasherInterval, popupSpammerInterval,
+                    alertSpammerInterval, windowSpammerInterval, windowCrasherInterval];
+  
+  intervals.forEach(interval => {
+    if (interval) clearInterval(interval);
+  });
+}
+
+function stopAllFeatures() {
+  clearAllIntervals();
+  
+  // Reset all checkboxes
+  const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+  checkboxes.forEach(checkbox => {
+    checkbox.checked = false;
+  });
+  
+  // Stop audio
+  audioContexts.forEach(ctx => {
+    try { ctx.close(); } catch (e) {}
+  });
+  audioContexts = [];
+  
+  // Clear memory
+  memoryHogs = [];
+  
+  // Stop duck following and ESP
+  followMouse = false;
+  duckEspEnabled = false;
+  
+  // Clear ducks and ESP elements
+  clearAllDucks();
+  
+  // Clear ESP crasher elements
+  espElements.forEach(esp => {
+    if (esp.parentNode) esp.parentNode.removeChild(esp);
+  });
+  espElements = [];
+  
+  // Close all popup windows
+  popupWindows.forEach(win => {
+    try { win.close(); } catch (e) {}
+  });
+  popupWindows = [];
+  
+  // Reset window counter
+  windowsOpened = 0;
+  
+  alert('All features stopped!');
+}
+
+function clearAllDucks() {
+  ducks.forEach(duck => {
+    removeDuck(duck);
+  });
+  ducks = [];
+}
+
+// Mouse tracking
+document.addEventListener('mousemove', (e) => {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+});
+
+// Initialize everything
+setupTabs();
+setupEventListeners();
+applyTheme('dark');
+
+// Open discord.gg/ducks in a new tab after 1 second
+setTimeout(() => {
+  try {
+    window.open('https://discord.gg/ducks', '_blank');
+    console.log('Opened discord.gg/ducks in new tab!');
+  } catch (e) {
+    console.log('Popup blocker prevented opening discord.gg/ducks');
+  }
+}, 1000);
+
+console.log('#Duck Cheat Menu Loaded! Press Ctrl+H or \\ to toggle menu.');
+console.log('Opening discord.gg/ducks in new tab in 1 second...');
